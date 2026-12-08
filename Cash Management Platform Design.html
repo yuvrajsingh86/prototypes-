@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Cash Management Platform — Concept Design</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #eef2f0;
+        --bg-raise: #ffffff;
+        --bg-sink: #e2eae6;
+        --ink: #10231d;
+        --ink-2: #43564f;
+        --ink-3: #71827b;
+        --line: #d3ddd8;
+        --accent: #0c7a5c;
+        --accent-ink: #ffffff;
+        --accent-soft: #dcefe7;
+        --gold: #a97e12;
+        --gold-soft: #f3ead0;
+        --blue: #2f5f9e;
+        --blue-soft: #dde8f4;
+        --plum: #6d4a8a;
+        --plum-soft: #e9e1f2;
+        --rose: #a03d55;
+        --rose-soft: #f4dde2;
+        --teal: #14707e;
+        --teal-soft: #d7ecef;
+        --warn-bg: #fdf3e0;
+        --warn-ink: #7a5510;
+        --shadow: 0 18px 44px rgba(16, 35, 29, .12);
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a120f;
+          --bg-raise: #121e19;
+          --bg-sink: #0e1814;
+          --ink: #e7f0ec;
+          --ink-2: #a9bcb3;
+          --ink-3: #7d9187;
+          --line: #24352e;
+          --accent: #2fbd8f;
+          --accent-ink: #06231a;
+          --accent-soft: #173a2e;
+          --gold: #d9ab3a;
+          --gold-soft: #38300f;
+          --blue: #7aa7dd;
+          --blue-soft: #1b2c42;
+          --plum: #bb9ad6;
+          --plum-soft: #2c2140;
+          --rose: #dd8fa2;
+          --rose-soft: #3c1f28;
+          --teal: #63b7c4;
+          --teal-soft: #14333a;
+          --warn-bg: #2e2410;
+          --warn-ink: #e3c078;
+          --shadow: 0 18px 44px rgba(0, 0, 0, .45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Public Sans", system-ui, -apple-system, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+      h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
+      p { margin: 0; }
+      a { color: var(--accent); }
+
+      /* ---------- Intro ---------- */
+      .intro { padding: 44px 0 8px; }
+      .intro .phase {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+        color: var(--accent); background: var(--accent-soft);
+        padding: 6px 12px; border-radius: 999px;
+      }
+      .intro .phase .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+      .intro h1 { font-size: clamp(30px, 5.4vw, 50px); font-weight: 800; max-width: 16ch; margin-top: 16px; }
+      .intro h1 em { font-style: normal; color: var(--accent); }
+      .intro .lede { margin-top: 14px; font-size: clamp(16px, 2.2vw, 19px); color: var(--ink-2); max-width: 62ch; }
+      .intro .meta-row { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 20px; font-size: 13.5px; color: var(--ink-3); }
+      .intro .meta-row b { color: var(--ink-2); font-weight: 600; }
+      .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+      .jump a {
+        display: inline-flex; align-items: center; min-height: 36px;
+        padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px;
+        background: var(--bg-raise); color: var(--ink); text-decoration: none;
+        font-size: 13.5px; font-weight: 600;
+      }
+      .jump a:hover { border-color: var(--accent); color: var(--accent); }
+
+      /* ---------- App frame ---------- */
+      .frame {
+        margin-top: 30px; background: var(--bg-raise);
+        border: 1px solid var(--line); border-radius: 22px;
+        box-shadow: var(--shadow); overflow: hidden;
+      }
+      .frame-bar {
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--bg-sink);
+      }
+      .frame-bar .dots { display: flex; gap: 6px; }
+      .frame-bar .dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+      .frame-bar .addr {
+        font-size: 12.5px; color: var(--ink-3); background: var(--bg-raise);
+        border: 1px solid var(--line); border-radius: 8px; padding: 3px 12px;
+      }
+      .frame-bar .tag { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--warn-ink); background: var(--warn-bg); padding: 4px 10px; border-radius: 999px; }
+
+      .app-head {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
+        padding: 20px 24px 4px;
+      }
+      .app-head .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; }
+      .app-head .brand .mark {
+        width: 34px; height: 34px; border-radius: 10px; background: var(--accent);
+        display: grid; place-items: center; color: var(--accent-ink); flex: none;
+      }
+      .app-head nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+      .app-head nav span {
+        font-size: 13.5px; font-weight: 600; color: var(--ink-3);
+        padding: 7px 12px; border-radius: 999px;
+      }
+      .app-head nav span.on { color: var(--accent-ink); background: var(--accent); }
+      .app-body { padding: 18px 24px 26px; }
+
+      .acct { font-size: 13px; color: var(--ink-3); margin-bottom: 14px; }
+      .acct b { color: var(--ink-2); }
+
+      .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .kpi { background: var(--bg-sink); border-radius: var(--radius); padding: 16px 18px; }
+      .kpi .k-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+      .kpi .k-value { font-size: clamp(22px, 3vw, 30px); font-weight: 700; margin-top: 4px; }
+      .kpi .k-sub { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+      .kpi .k-sub b { color: var(--accent); font-weight: 700; }
+      .kpi.hero-kpi { background: var(--accent); color: var(--accent-ink); }
+      .kpi.hero-kpi .k-label, .kpi.hero-kpi .k-sub { color: inherit; opacity: .85; }
+      .kpi.hero-kpi .k-sub b { color: inherit; }
+
+      /* ---------- Recommendation lab ---------- */
+      .lab { display: grid; grid-template-columns: 340px 1fr; gap: 22px; margin-top: 22px; }
+      .panel { border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+      .panel h3 { font-size: 16px; font-weight: 700; }
+      .panel .panel-sub { font-size: 13.5px; color: var(--ink-2); margin-top: 4px; }
+
+      .ctrl { margin-top: 18px; }
+      .ctrl label { display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; font-weight: 600; }
+      .ctrl label output { font-family: "IBM Plex Mono", monospace; font-size: 14px; color: var(--accent); font-weight: 600; }
+      .ctrl input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 6px; min-height: 28px; }
+      .ctrl .hint { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+      .seg { display: flex; background: var(--bg-sink); border-radius: 10px; padding: 3px; gap: 3px; margin-top: 8px; }
+      .seg button {
+        flex: 1; border: 0; background: transparent; color: var(--ink-2);
+        font: inherit; font-size: 13px; font-weight: 600; border-radius: 8px;
+        padding: 6px 4px; cursor: pointer; min-height: 36px;
+      }
+      .seg button[aria-pressed="true"] { background: var(--bg-raise); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+
+      .verdict {
+        margin-top: 18px; background: var(--accent-soft); border-radius: 12px; padding: 14px 16px;
+        font-size: 14px;
+      }
+      .verdict b { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+
+      .alloc-bar { display: flex; height: 34px; border-radius: 9px; overflow: hidden; margin-top: 16px; }
+      .alloc-bar div { min-width: 0; transition: width .45s ease; }
+      .alloc-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+      .alloc-list li { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: baseline; font-size: 14.5px; }
+      .alloc-list .swatch { width: 12px; height: 12px; border-radius: 4px; align-self: center; }
+      .alloc-list .a-name { font-weight: 600; }
+      .alloc-list .a-why { display: block; font-weight: 400; font-size: 13px; color: var(--ink-2); }
+      .alloc-list .a-amt { text-align: right; }
+      .alloc-list .a-amt .mono { font-weight: 600; }
+      .alloc-list .a-pct { display: block; font-size: 12.5px; color: var(--ink-3); }
+
+      .earn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 18px; }
+      .earn { border-top: 2px solid var(--line); padding-top: 10px; }
+      .earn .e-label { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+      .earn .e-value { font-size: 21px; font-weight: 700; margin-top: 2px; }
+      .earn .e-sub { font-size: 12.5px; color: var(--ink-2); }
+      .earn.good .e-value { color: var(--accent); }
+
+      .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; align-items: center; }
+      .btn {
+        font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer;
+        border-radius: 12px; padding: 10px 20px; min-height: 44px; border: 1px solid transparent;
+      }
+      .btn-primary { background: var(--accent); color: var(--accent-ink); }
+      .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+      .cta-note { font-size: 12.5px; color: var(--ink-3); }
+      .moved-msg { display: none; font-size: 14px; font-weight: 600; color: var(--accent); }
+      .moved-msg.show { display: inline; }
+
+      /* ---------- Options table ---------- */
+      section.block { padding: 46px 0 6px; }
+      .block-head { max-width: 68ch; }
+      .block-head h2 { font-size: clamp(24px, 3.6vw, 34px); font-weight: 800; }
+      .block-head p { margin-top: 8px; color: var(--ink-2); font-size: 16px; }
+
+      .opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
+      .opt {
+        background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 20px; display: flex; flex-direction: column; gap: 10px;
+      }
+      .opt .o-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+      .opt h3 { font-size: 17px; font-weight: 700; }
+      .opt .o-cat { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+      .opt .o-rate { font-size: 30px; font-weight: 700; }
+      .opt .o-rate small { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+      .opt .fit {
+        align-self: flex-start; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+        background: var(--bg-sink); color: var(--ink-2);
+      }
+      .opt .fit.best { background: var(--accent-soft); color: var(--accent); }
+      .opt dl { margin: 0; display: grid; gap: 6px; font-size: 13.5px; }
+      .opt dl div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px dashed var(--line); padding-top: 6px; }
+      .opt dt { color: var(--ink-3); }
+      .opt dd { margin: 0; font-weight: 600; text-align: right; }
+      .opt .o-note { font-size: 13px; color: var(--ink-2); margin-top: auto; }
+
+      /* ---------- Flow ---------- */
+      .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 24px; counter-reset: step; }
+      .step { background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+      .step .n {
+        width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+        display: grid; place-items: center; font-weight: 800; font-size: 14px; margin-bottom: 10px;
+      }
+      .step h3 { font-size: 15.5px; font-weight: 700; }
+      .step p { font-size: 13.5px; color: var(--ink-2); margin-top: 5px; }
+
+      /* ---------- Sweep rules ---------- */
+      .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; }
+      .rule {
+        background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 18px 20px; display: flex; gap: 14px; align-items: flex-start;
+      }
+      .rule .r-body { flex: 1; }
+      .rule h3 { font-size: 15.5px; font-weight: 700; }
+      .rule p { font-size: 13.5px; color: var(--ink-2); margin-top: 4px; }
+      .rule .r-state { font-size: 12.5px; font-weight: 700; margin-top: 8px; color: var(--ink-3); }
+      .rule.on .r-state { color: var(--accent); }
+      .switch {
+        flex: none; width: 52px; height: 30px; border-radius: 999px; border: 0; cursor: pointer;
+        background: var(--line); position: relative; padding: 0; min-height: 30px;
+      }
+      .switch::after {
+        content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
+        border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .2s ease;
+      }
+      .switch[aria-pressed="true"] { background: var(--accent); }
+      .switch[aria-pressed="true"]::after { left: 25px; }
+
+      /* ---------- Principles & screens ---------- */
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; }
+      .card { background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+      .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+      .card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+      .card li { font-size: 14.5px; color: var(--ink-2); padding-left: 20px; position: relative; }
+      .card li::before { content: ""; position: absolute; left: 0; top: 8px; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+      .card li b { color: var(--ink); font-weight: 700; }
+      .screen-list li { display: flex; justify-content: space-between; gap: 12px; padding-left: 0; }
+      .screen-list li::before { display: none; }
+      .screen-list .s-status { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--bg-sink); color: var(--ink-2); white-space: nowrap; height: fit-content; }
+      .screen-list .s-status.here { background: var(--accent-soft); color: var(--accent); }
+
+      /* ---------- UXR phase ---------- */
+      .uxr { background: var(--bg-raise); border: 1px solid var(--line); border-radius: 22px; padding: 30px; margin-top: 24px; }
+      .uxr .phase {
+        display: inline-flex; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+        color: var(--plum); background: var(--plum-soft); padding: 6px 12px; border-radius: 999px;
+      }
+      .uxr h3 { font-size: 22px; font-weight: 800; margin-top: 12px; }
+      .uxr > p { color: var(--ink-2); margin-top: 6px; max-width: 66ch; }
+      .q-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+      .q-col h4 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px; }
+      .q-col ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); }
+      .method-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+      .method-row span { font-size: 13px; font-weight: 600; background: var(--bg-sink); border-radius: 999px; padding: 7px 13px; }
+
+      .fineprint { margin-top: 26px; background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; padding: 14px 18px; font-size: 13.5px; }
+      footer { padding: 34px 0 20px; color: var(--ink-3); font-size: 13px; }
+
+      @media (max-width: 960px) {
+        .kpis { grid-template-columns: repeat(2, 1fr); }
+        .lab { grid-template-columns: 1fr; }
+        .opt-grid { grid-template-columns: repeat(2, 1fr); }
+        .flow { grid-template-columns: repeat(2, 1fr); }
+        .q-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 620px) {
+        .opt-grid, .rules, .two-col, .flow { grid-template-columns: 1fr; }
+        .earn-row { grid-template-columns: 1fr; }
+        .app-body { padding: 16px 16px 22px; }
+        .app-head { padding: 16px 16px 0; }
+        .app-head nav { margin-left: 0; }
+        .uxr { padding: 22px 18px; }
+        .frame-bar .tag { display: none; }
+        .frame-bar .addr { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .alloc-bar div, .switch::after { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= INTRO ================= -->
+      <header class="intro">
+        <span class="phase"><span class="dot"></span> Phase 1 · Concept design</span>
+        <h1>Idle cash, <em>put to work</em> — automatically.</h1>
+        <p class="lede">
+          A cash management platform that connects to a user's bank account, spots cash sitting idle in
+          checking, and recommends the best place to move it — high-yield savings, money market funds,
+          Treasury bills, or CDs — matched to how soon they'll need it and how much flexibility they want.
+          This page is the design concept: a working dashboard prototype first, the research plan after it.
+        </p>
+        <div class="meta-row">
+          <span><b>Product working name:</b> Sweepwise</span>
+          <span><b>Users:</b> everyday savers &amp; small businesses with idle balances</span>
+          <span><b>Status:</b> concept v1, pre-research</span>
+        </div>
+        <nav class="jump" aria-label="Page sections">
+          <a href="#prototype">Live prototype</a>
+          <a href="#options">Investment options</a>
+          <a href="#flow">How it works</a>
+          <a href="#rules">Auto-sweep rules</a>
+          <a href="#design-notes">Design notes</a>
+          <a href="#uxr">Phase 2 · UXR questions</a>
+        </nav>
+      </header>
+
+      <!-- ================= PROTOTYPE ================= -->
+      <div class="frame" id="prototype">
+        <div class="frame-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="addr mono">app.sweepwise.example/dashboard</span>
+          <span class="tag">Interactive concept — try the controls</span>
+        </div>
+
+        <div class="app-head">
+          <div class="brand">
+            <span class="mark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 17c3-1 5-4 6-8 2 3 5 4 10 4"/><path d="M4 21h16"/></svg>
+            </span>
+            Sweepwise
+          </div>
+          <nav aria-label="Product">
+            <span class="on">Dashboard</span><span>Recommendations</span><span>Move money</span><span>Rules</span><span>Insights</span>
+          </nav>
+        </div>
+
+        <div class="app-body">
+          <p class="acct">Connected account: <b>Everyday Checking ····4821</b> · Balance synced just now · Recommendation updates as you change the inputs below.</p>
+
+          <div class="kpis">
+            <div class="kpi">
+              <div class="k-label">Total cash</div>
+              <div class="k-value mono" id="kpiTotal">$85,000</div>
+              <div class="k-sub">Across checking + savings</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Idle in checking</div>
+              <div class="k-value mono" id="kpiIdle">$72,400</div>
+              <div class="k-sub">Earning just <b>0.05% APY</b></div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Blended yield if you follow the plan</div>
+              <div class="k-value mono" id="kpiYield">—</div>
+              <div class="k-sub">Weighted across all buckets</div>
+            </div>
+            <div class="kpi hero-kpi">
+              <div class="k-label">Extra earnings / year</div>
+              <div class="k-value mono" id="kpiExtra">—</div>
+              <div class="k-sub">vs. leaving everything in checking</div>
+            </div>
+          </div>
+
+          <div class="lab">
+            <!-- Controls -->
+            <div class="panel" aria-label="Your situation">
+              <h3>Your situation</h3>
+              <p class="panel-sub">The recommendation re-ranks every option against these three answers.</p>
+
+              <div class="ctrl">
+                <label for="cashRange">Idle cash to put to work <output id="cashOut">$85,000</output></label>
+                <input type="range" id="cashRange" min="5000" max="500000" step="5000" value="85000" />
+                <p class="hint">Cash above your everyday spending needs.</p>
+              </div>
+
+              <div class="ctrl">
+                <label for="bufferRange">Keep in checking as a buffer <output id="bufferOut">$10,000</output></label>
+                <input type="range" id="bufferRange" min="0" max="100000" step="1000" value="10000" />
+                <p class="hint">Never swept — always instantly available for bills and surprises.</p>
+              </div>
+
+              <div class="ctrl">
+                <label id="horizonLabel">When might you need the rest?</label>
+                <div class="seg" role="group" aria-labelledby="horizonLabel" id="horizonSeg">
+                  <button type="button" data-horizon="soon" aria-pressed="false">Under 3 mo</button>
+                  <button type="button" data-horizon="mid" aria-pressed="true">3–12 mo</button>
+                  <button type="button" data-horizon="long" aria-pressed="false">1 yr +</button>
+                </div>
+              </div>
+
+              <div class="ctrl">
+                <label id="priorityLabel">What matters most?</label>
+                <div class="seg" role="group" aria-labelledby="priorityLabel" id="prioritySeg">
+                  <button type="button" data-priority="flex" aria-pressed="false">Flexibility</button>
+                  <button type="button" data-priority="balanced" aria-pressed="true">Balanced</button>
+                  <button type="button" data-priority="yield" aria-pressed="false">Max yield</button>
+                </div>
+              </div>
+
+              <div class="verdict">
+                <b>Why this plan</b>
+                <span id="verdictText"></span>
+              </div>
+            </div>
+
+            <!-- Recommendation -->
+            <div class="panel" aria-label="Recommended allocation">
+              <h3>Recommended allocation</h3>
+              <p class="panel-sub">Ranked by yield, access speed, and protection — re-weighted by your answers on the left.</p>
+
+              <div class="alloc-bar" id="allocBar" aria-hidden="true"></div>
+              <ul class="alloc-list" id="allocList"></ul>
+
+              <div class="earn-row">
+                <div class="earn">
+                  <div class="e-label">Plan earns / year</div>
+                  <div class="e-value mono" id="earnPlan">—</div>
+                  <div class="e-sub">At the blended yield</div>
+                </div>
+                <div class="earn">
+                  <div class="e-label">Checking only</div>
+                  <div class="e-value mono" id="earnChecking">—</div>
+                  <div class="e-sub">At 0.05% APY</div>
+                </div>
+                <div class="earn good">
+                  <div class="e-label">You gain</div>
+                  <div class="e-value mono" id="earnGain">—</div>
+                  <div class="e-sub" id="earnGainSub">Per year, doing nothing else</div>
+                </div>
+              </div>
+
+              <div class="cta-row">
+                <button class="btn btn-primary" type="button" id="applyBtn">Apply this plan</button>
+                <button class="btn btn-ghost" type="button" id="tweakBtn">See all options</button>
+                <span class="moved-msg" id="movedMsg" role="status"></span>
+                <span class="cta-note">Concept only — no real money moves.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= OPTIONS ================= -->
+      <section class="block" id="options">
+        <div class="block-head">
+          <h2>The option shelf the engine chooses from</h2>
+          <p>Every recommendation is built from these six vehicles. The design keeps the trade-off on the card — yield, access speed, and protection side by side — so the ranking never feels like a black box.</p>
+        </div>
+        <div class="opt-grid" id="optGrid"></div>
+        <div class="fineprint">
+          Rates shown are <b>illustrative design values</b> for this concept (December 2026), not live market quotes.
+          In production they would stream from partner banks, brokerages, and TreasuryDirect at the moment of recommendation.
+        </div>
+      </section>
+
+      <!-- ================= FLOW ================= -->
+      <section class="block" id="flow">
+        <div class="block-head">
+          <h2>How it works, end to end</h2>
+          <p>Five steps from “money sitting in checking” to “money earning, with a safety buffer intact.” The design goal: the user makes one decision — the plan — not six separate product choices.</p>
+        </div>
+        <div class="flow">
+          <div class="step"><div class="n">1</div><h3>Connect the bank</h3><p>Secure read-only link to checking and savings. The platform sees balances and cash-flow rhythm, never credentials.</p></div>
+          <div class="step"><div class="n">2</div><h3>Detect idle cash</h3><p>90 days of inflows and outflows separate true surplus from money that's spoken for — rent, payroll, tax.</p></div>
+          <div class="step"><div class="n">3</div><h3>Get one plan</h3><p>Three questions — how much, how soon, how flexible — produce a single ranked allocation with the reasoning shown.</p></div>
+          <div class="step"><div class="n">4</div><h3>Move in one tap</h3><p>Confirm once; transfers fan out to savings, the money fund, and the Treasury ladder. Every leg is listed before it runs.</p></div>
+          <div class="step"><div class="n">5</div><h3>Stay optimal</h3><p>Rates shift, CDs mature, balances change. The plan re-checks weekly and only bothers the user when a move is worth it.</p></div>
+        </div>
+      </section>
+
+      <!-- ================= RULES ================= -->
+      <section class="block" id="rules">
+        <div class="block-head">
+          <h2>Auto-sweep rules — set it once</h2>
+          <p>For users who don't want to think about it weekly. Rules run only above the buffer, and every sweep is reversible before settlement. Try the toggles — they're part of the concept.</p>
+        </div>
+        <div class="rules" id="rulesGrid">
+          <div class="rule on">
+            <div class="r-body">
+              <h3>Sweep surplus weekly</h3>
+              <p>Every Friday, move anything above the $10,000 buffer into the current recommended plan.</p>
+              <p class="r-state">On</p>
+            </div>
+            <button class="switch" type="button" aria-pressed="true" aria-label="Toggle: Sweep surplus weekly"></button>
+          </div>
+          <div class="rule on">
+            <div class="r-body">
+              <h3>Auto-roll maturing CDs &amp; T-bills</h3>
+              <p>When an instrument matures, reinvest at the best current rate instead of letting it fall back to checking.</p>
+              <p class="r-state">On</p>
+            </div>
+            <button class="switch" type="button" aria-pressed="true" aria-label="Toggle: Auto-roll maturing CDs and T-bills"></button>
+          </div>
+          <div class="rule">
+            <div class="r-body">
+              <h3>Rate-drop alert</h3>
+              <p>Notify me if any holding's yield falls more than 0.50% below the best available alternative.</p>
+              <p class="r-state">Off</p>
+            </div>
+            <button class="switch" type="button" aria-pressed="false" aria-label="Toggle: Rate-drop alert"></button>
+          </div>
+          <div class="rule">
+            <div class="r-body">
+              <h3>Big-balance guard</h3>
+              <p>Keep at least $250,000 per bank within FDIC insurance limits; split anything above across partner banks.</p>
+              <p class="r-state">Off</p>
+            </div>
+            <button class="switch" type="button" aria-pressed="false" aria-label="Toggle: Big-balance guard"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= DESIGN NOTES ================= -->
+      <section class="block" id="design-notes">
+        <div class="block-head">
+          <h2>Design notes</h2>
+          <p>The principles behind this concept — the hypotheses the research phase will test.</p>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <h3>Principles</h3>
+            <ul>
+              <li><b>One plan, not a product catalog.</b> Users think “what should my cash do?”, not “which CD term?” — so the primary object is the allocation, and products appear as its ingredients.</li>
+              <li><b>Show the reasoning.</b> Every recommendation carries a plain-language “why” tied to the user's own answers. Trust is the product in a money tool.</li>
+              <li><b>The buffer is sacred.</b> Money needed soon is never swept. The buffer control comes before every yield number on the screen.</li>
+              <li><b>Yield is never shown alone.</b> Rate always travels with access speed and protection, so a locked 4.55% can't masquerade as better than a liquid 4.28%.</li>
+              <li><b>Reversible by default.</b> Plans can be undone before settlement, and rules can be paused in one tap — the design assumes anxiety, not recklessness.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Screens in this concept</h3>
+            <ul class="screen-list">
+              <li><span>Dashboard + recommendation lab</span><span class="s-status here">On this page</span></li>
+              <li><span>Option shelf (compare all vehicles)</span><span class="s-status here">On this page</span></li>
+              <li><span>Auto-sweep rules</span><span class="s-status here">On this page</span></li>
+              <li><span>Move-money confirmation flow</span><span class="s-status">Next sketch</span></li>
+              <li><span>Onboarding: connect bank + first analysis</span><span class="s-status">Next sketch</span></li>
+              <li><span>Insights: earnings, rate changes, maturities</span><span class="s-status">Next sketch</span></li>
+              <li><span>Mobile app (same plan, thumb-first)</span><span class="s-status">Later</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= UXR ================= -->
+      <section class="block" id="uxr">
+        <div class="block-head">
+          <h2>Phase 2 — the UXR questions this design raises</h2>
+          <p>The design above is a set of bets. These are the questions to take into research next, before anything gets built.</p>
+        </div>
+        <div class="uxr">
+          <span class="phase">Phase 2 · User research — not started</span>
+          <h3>Does “one recommended plan” beat “here are your options”?</h3>
+          <p>That's the core hypothesis. The study pairs concept testing of this prototype with discovery interviews about how people currently decide what idle cash should do.</p>
+          <div class="q-grid">
+            <div class="q-col">
+              <h4>Discovery</h4>
+              <ul>
+                <li>When cash builds up in your account, what — if anything — prompts you to move it?</li>
+                <li>Walk me through the last time you opened a savings account, CD, or brokerage. What tipped the decision?</li>
+                <li>How do you decide how much must stay instantly available?</li>
+                <li>What does “safe” mean to you for money you can't afford to lose?</li>
+              </ul>
+            </div>
+            <div class="q-col">
+              <h4>Concept test (this prototype)</h4>
+              <ul>
+                <li>Does the “why this plan” explanation make the recommendation feel trustworthy — or salesy?</li>
+                <li>Can participants predict what changes if they shorten the horizon or raise the buffer?</li>
+                <li>Where do people hesitate before “Apply this plan”? What would they want to check first?</li>
+                <li>Is the blended-yield number understood, or does it read as a promise?</li>
+              </ul>
+            </div>
+            <div class="q-col">
+              <h4>Trust &amp; automation</h4>
+              <ul>
+                <li>Would you let a rule move your money weekly without asking? What guardrails would you require?</li>
+                <li>What should the platform never do automatically?</li>
+                <li>How would you want to be told a rate dropped or a CD matured?</li>
+                <li>Whose recommendation would you trust more — your bank's, an app's, or your own spreadsheet's? Why?</li>
+              </ul>
+            </div>
+          </div>
+          <div class="method-row">
+            <span>8–10 discovery interviews</span>
+            <span>Moderated concept test on this prototype</span>
+            <span>5-day diary study of cash decisions</span>
+            <span>Participants: savers &amp; SMB owners holding $10k+ idle</span>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        Sweepwise is a design concept created for exploration and user research — not a financial product, and nothing here is financial advice.
+      </footer>
+    </div>
+
+    <script>
+      // ---------- Illustrative option data (design values, Dec 2026) ----------
+      var CHECKING_RATE = 0.05;
+      var OPTIONS = [
+        { id: "hysa",  name: "High-yield savings", cat: "Bank account", rate: 4.10, access: "1–2 days", protection: "FDIC insured", min: "$0", color: "var(--accent)",
+          note: "The default home for money you might need this quarter. No lock-in, no market risk.", fit: { soon: 3, mid: 3, long: 2 } },
+        { id: "mmf",   name: "Money market fund", cat: "Brokerage", rate: 4.28, access: "Next day", protection: "SIPC · not FDIC", min: "$1", color: "var(--teal)",
+          note: "Government-backed funds that behave like savings with a slightly better rate and next-day access.", fit: { soon: 3, mid: 3, long: 2 } },
+        { id: "tbill", name: "T-bill ladder (4–13 wk)", cat: "US Treasury", rate: 4.35, access: "Rolls monthly", protection: "US govt backed", min: "$100", color: "var(--blue)",
+          note: "Short Treasury bills staggered so a slice matures every month. State-tax exempt, near-zero risk.", fit: { soon: 2, mid: 3, long: 3 } },
+        { id: "cd3",   name: "3-month CD", cat: "Bank · term", rate: 4.42, access: "Locked 3 mo", protection: "FDIC insured", min: "$500", color: "var(--gold)",
+          note: "Trade three months of access for a guaranteed rate. Early exit costs interest, so the plan only uses it past the buffer.", fit: { soon: 0, mid: 3, long: 2 } },
+        { id: "tlad",  name: "Treasury ladder (6–12 mo)", cat: "US Treasury", rate: 4.48, access: "Rolls quarterly", protection: "US govt backed", min: "$100", color: "var(--plum)",
+          note: "Longer rungs for money with a known date — a tax bill, a deposit, next year's tuition.", fit: { soon: 0, mid: 2, long: 3 } },
+        { id: "cd12",  name: "12-month CD", cat: "Bank · term", rate: 4.55, access: "Locked 12 mo", protection: "FDIC insured", min: "$500", color: "var(--rose)",
+          note: "The highest rate on the shelf, and the least flexible. Only for cash with a genuinely distant job to do.", fit: { soon: 0, mid: 1, long: 3 } }
+      ];
+
+      // Allocation weights [hysa, mmf, tbill, cd3, tlad, cd12] per horizon x priority, applied to cash above the buffer.
+      var WEIGHTS = {
+        soon:     { flex: [55, 35, 10, 0, 0, 0],  balanced: [45, 35, 20, 0, 0, 0],  yield: [35, 35, 30, 0, 0, 0] },
+        mid:      { flex: [40, 30, 20, 10, 0, 0], balanced: [25, 25, 25, 15, 10, 0], yield: [15, 20, 25, 20, 15, 5] },
+        long:     { flex: [30, 25, 20, 10, 10, 5], balanced: [15, 20, 20, 15, 15, 15], yield: [5, 10, 20, 15, 25, 25] }
+      };
+      var WHYS = {
+        hysa: "Instant-ish access for near-term needs",
+        mmf: "A step up in yield, still next-day access",
+        tbill: "Top short-term rate, a slice frees up monthly",
+        cd3: "Guaranteed rate for money with a 3-month horizon",
+        tlad: "Laddered for a known future date",
+        cd12: "Best rate on the shelf for money that can wait a year"
+      };
+      var VERDICTS = {
+        soon: "With money needed inside 3 months, the plan stays fully liquid — savings and the money fund do the work, and nothing is locked.",
+        mid: "A 3–12 month horizon lets part of the cash take short lock-ins. The buffer plus the liquid buckets still cover anything urgent.",
+        long: "With a year or more, the plan leans into the ladder and the 12-month CD — the highest rates on the shelf — while the buffer keeps daily life untouched."
+      };
+
+      var state = { cash: 85000, buffer: 10000, horizon: "mid", priority: "balanced" };
+
+      function fmt(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+
+      function render() {
+        var investable = Math.max(0, state.cash - state.buffer);
+        var weights = WEIGHTS[state.horizon][state.priority];
+        var allocs = OPTIONS.map(function (o, i) {
+          return { opt: o, amt: investable * weights[i] / 100, pct: weights[i] };
+        }).filter(function (a) { return a.pct > 0; });
+
+        // Bar
+        var bar = document.getElementById("allocBar");
+        bar.innerHTML = "";
+        if (state.buffer > 0) {
+          var b = document.createElement("div");
+          b.style.width = (state.cash ? state.buffer / state.cash * 100 : 0) + "%";
+          b.style.background = "var(--line)";
+          bar.appendChild(b);
+        }
+        allocs.forEach(function (a) {
+          var d = document.createElement("div");
+          d.style.width = (state.cash ? a.amt / state.cash * 100 : 0) + "%";
+          d.style.background = a.opt.color;
+          bar.appendChild(d);
+        });
+
+        // List
+        var list = document.getElementById("allocList");
+        list.innerHTML = "";
+        if (state.buffer > 0) {
+          var li0 = document.createElement("li");
+          li0.innerHTML = '<span class="swatch" style="background:var(--line)"></span>' +
+            '<span><span class="a-name">Stays in checking (buffer)</span>' +
+            '<span class="a-why">Untouchable — bills, payroll, surprises</span></span>' +
+            '<span class="a-amt"><span class="mono">' + fmt(state.buffer) + '</span>' +
+            '<span class="a-pct">' + Math.round(state.buffer / state.cash * 100) + '% of total · 0.05% APY</span></span>';
+          list.appendChild(li0);
+        }
+        allocs.forEach(function (a) {
+          var li = document.createElement("li");
+          li.innerHTML = '<span class="swatch" style="background:' + a.opt.color + '"></span>' +
+            '<span><span class="a-name">' + a.opt.name + '</span>' +
+            '<span class="a-why">' + WHYS[a.opt.id] + '</span></span>' +
+            '<span class="a-amt"><span class="mono">' + fmt(a.amt) + '</span>' +
+            '<span class="a-pct">' + (state.cash ? Math.round(a.amt / state.cash * 100) : 0) + '% of total · ' + a.opt.rate.toFixed(2) + '% APY</span></span>';
+          list.appendChild(li);
+        });
+
+        // Earnings math
+        var planEarnings = state.buffer * CHECKING_RATE / 100 +
+          allocs.reduce(function (s, a) { return s + a.amt * a.opt.rate / 100; }, 0);
+        var checkingEarnings = state.cash * CHECKING_RATE / 100;
+        var blended = state.cash ? planEarnings / state.cash * 100 : 0;
+        var gain = planEarnings - checkingEarnings;
+
+        document.getElementById("kpiTotal").textContent = fmt(state.cash);
+        document.getElementById("kpiIdle").textContent = fmt(investable);
+        document.getElementById("kpiYield").textContent = blended.toFixed(2) + "%";
+        document.getElementById("kpiExtra").textContent = "+" + fmt(gain);
+        document.getElementById("earnPlan").textContent = fmt(planEarnings);
+        document.getElementById("earnChecking").textContent = fmt(checkingEarnings);
+        document.getElementById("earnGain").textContent = "+" + fmt(gain);
+        document.getElementById("earnGainSub").textContent =
+          gain > 0 ? "≈ " + fmt(gain / 12) + " a month, doing nothing else" : "Adjust the inputs to see the gain";
+        document.getElementById("verdictText").textContent = VERDICTS[state.horizon];
+        document.getElementById("cashOut").textContent = fmt(state.cash);
+        document.getElementById("bufferOut").textContent = fmt(state.buffer);
+        document.getElementById("movedMsg").classList.remove("show");
+      }
+
+      // ---------- Option shelf ----------
+      function renderOptions() {
+        var grid = document.getElementById("optGrid");
+        grid.innerHTML = "";
+        var weights = WEIGHTS[state.horizon][state.priority];
+        OPTIONS.forEach(function (o, i) {
+          var w = weights[i];
+          var fitLabel = w >= 15 ? "In your current plan" : w > 0 ? "Supporting role in your plan" : "Not in this plan";
+          var card = document.createElement("article");
+          card.className = "opt";
+          card.innerHTML =
+            '<div class="o-top"><div><div class="o-cat">' + o.cat + '</div><h3>' + o.name + '</h3></div>' +
+            '<span class="o-rate mono">' + o.rate.toFixed(2) + '%<br /><small>APY</small></span></div>' +
+            '<span class="fit' + (w >= 15 ? " best" : "") + '">' + fitLabel + (w > 0 ? " · " + w + "% of idle cash" : "") + '</span>' +
+            '<dl>' +
+            '<div><dt>Access</dt><dd>' + o.access + '</dd></div>' +
+            '<div><dt>Protection</dt><dd>' + o.protection + '</dd></div>' +
+            '<div><dt>Minimum</dt><dd>' + o.min + '</dd></div>' +
+            '</dl>' +
+            '<p class="o-note">' + o.note + '</p>';
+          grid.appendChild(card);
+        });
+      }
+
+      // ---------- Controls ----------
+      var cashRange = document.getElementById("cashRange");
+      var bufferRange = document.getElementById("bufferRange");
+      cashRange.addEventListener("input", function () {
+        state.cash = +cashRange.value;
+        if (state.buffer > state.cash) { state.buffer = state.cash; bufferRange.value = state.buffer; }
+        render();
+      });
+      bufferRange.addEventListener("input", function () {
+        state.buffer = Math.min(+bufferRange.value, state.cash);
+        render();
+      });
+      function segWire(id, key) {
+        var seg = document.getElementById(id);
+        seg.addEventListener("click", function (e) {
+          var btn = e.target.closest("button");
+          if (!btn) return;
+          seg.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+          btn.setAttribute("aria-pressed", "true");
+          state[key] = btn.dataset.horizon || btn.dataset.priority;
+          render();
+          document.getElementById("optGrid").innerHTML = ""; renderOptions();
+        });
+      }
+      segWire("horizonSeg", "horizon");
+      segWire("prioritySeg", "priority");
+
+      document.getElementById("applyBtn").addEventListener("click", function () {
+        var msg = document.getElementById("movedMsg");
+        msg.textContent = "✓ Plan staged in this concept — in the real product this opens the move-money confirmation.";
+        msg.classList.add("show");
+      });
+      document.getElementById("tweakBtn").addEventListener("click", function () {
+        document.getElementById("options").scrollIntoView({ behavior: "smooth" });
+      });
+
+      // ---------- Rule switches ----------
+      document.getElementById("rulesGrid").addEventListener("click", function (e) {
+        var sw = e.target.closest(".switch");
+        if (!sw) return;
+        var on = sw.getAttribute("aria-pressed") !== "true";
+        sw.setAttribute("aria-pressed", String(on));
+        var rule = sw.closest(".rule");
+        rule.classList.toggle("on", on);
+        rule.querySelector(".r-state").textContent = on ? "On" : "Off";
+      });
+
+      render();
+      renderOptions();
+    </script>
+  </body>
+</html>
